@@ -48,7 +48,7 @@ def train_and_evaluate(X_train, X_test, y_train, y_test, config_name):
             model.fit(X_train, y_train)
             y_pred = model.predict(X_test)
             acc    = accuracy_score(y_test, y_pred)
-            results[name] = acc
+            results[name] = {"acc": acc, "model": model}
 
             flag = "🎯" if acc >= 0.832 else "  "
             print(f"{flag} {name:<25} Accuracy: {acc:.4f}")
@@ -57,8 +57,8 @@ def train_and_evaluate(X_train, X_test, y_train, y_test, config_name):
             print(f"{name} erreur : {e}")
 
     if results:
-        best_name = max(results, key=results.get)
-        best_acc  = results[best_name]
+        best_name = max(results, key=lambda k: results[k]["acc"])
+        best_acc  = results[best_name]["acc"]         
         print(f"\nMeilleur : {best_name} → {best_acc:.4f}")
 
         if best_acc >= 0.873:
@@ -73,16 +73,11 @@ def train_and_evaluate(X_train, X_test, y_train, y_test, config_name):
     return results
 
 
-def detailed_report(X_train, X_test, y_train, y_test, config_name):
-    """
-    Affiche le rapport détaillé (precision, recall, f1-score)
-    du meilleur modèle (Logistic Regression).
-    """
+def detailed_report(X_train, X_test, y_train, y_test, config_name, model):
     print(f"\n Rapport détaillé — {config_name}")
     print("-" * 60)
 
-    model = LogisticRegression(max_iter=1000, C=1.0, solver='lbfgs')
-    model.fit(X_train, y_train)
+    # Plus besoin de get_models() ni de fit() !
     y_pred = model.predict(X_test)
 
     print(classification_report(

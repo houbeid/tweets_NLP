@@ -36,7 +36,7 @@ def load_single_file(filepath):
 def load_data():
     """Charge et fusionne les 3 fichiers avec leurs labels."""
     print("=" * 60)
-    print("📂 Chargement des données...")
+    print(" Chargement des données...")
 
     neg = load_single_file("processedNegative.csv")
     neu = load_single_file("processedNeutral.csv")
@@ -60,7 +60,7 @@ def load_data():
 
     df = df.reset_index(drop=True)
 
-    print(f"\n✅ Dataset chargé")
+    print(f"\n Dataset chargé")
     print(f"   Total tweets  : {len(df)}")
     print(f"   Negative      : {(df['label'] == 'negative').sum()}")
     print(f"   Neutral       : {(df['label'] == 'neutral').sum()}")

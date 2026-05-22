@@ -23,9 +23,9 @@ from sklearn.model_selection import train_test_split
 # ── Import des modules locaux ────────────────────────────────
 from load_data      import load_data
 from preprocessing  import PREPROCESSING_METHODS
-from vectorization  import get_vectorizers
-from similarity     import top10_similar_pairs
-from models         import train_and_evaluate, detailed_report
+from Vectorization  import get_vectorizers
+from Similarity     import top10_similar_pairs
+from Models         import train_and_evaluate, detailed_report
 
 
 def main():
@@ -36,6 +36,8 @@ def main():
     all_results  = {}
     best_overall = {
         "acc":     0,
+        "model_name":   "",
+        "model": None,
         "config":  "",
         "X_train": None,
         "X_test":  None,
@@ -88,11 +90,14 @@ def main():
                 all_results[config_name] = results
 
                 # Suivre la meilleure configuration globale
-                best_acc_config = max(results.values()) if results else 0
+                best_acc_config = max(r["acc"] for r in results.values()) if results else 0
                 if best_acc_config > best_overall["acc"]:
+                    best_model_name = max(results, key=lambda k: results[k]["acc"])
                     best_overall.update({
-                        "acc":     best_acc_config,
+                        "acc":     results[best_model_name]["acc"],
                         "config":  config_name,
+                        "model_name": best_model_name,
+                        "model":   results[best_model_name]["model"],
                         "X_train": X_train,
                         "X_test":  X_test,
                         "y_train": y_train,
@@ -110,10 +115,10 @@ def main():
     print("-" * 68)
 
     for config, res in all_results.items():
-        lr  = res.get("Logistic Regression", 0)
-        nb  = res.get("Naive Bayes", 0)
-        svc = res.get("Linear SVC", 0)
-        rf  = res.get("Random Forest", 0)
+        lr  = res.get("Logistic Regression", {}).get("acc", 0)
+        nb  = res.get("Naive Bayes",         {}).get("acc", 0)
+        svc = res.get("Linear SVC",          {}).get("acc", 0)
+        rf  = res.get("Random Forest",       {}).get("acc", 0)
         flag = " 🎯" if max(lr, nb, svc, rf) >= 0.832 else ""
         print(f"{config:<40} {lr:>7.4f} {nb:>7.4f} {svc:>7.4f} {rf:>7.4f}{flag}")
 
@@ -125,7 +130,7 @@ def main():
         detailed_report(
             best_overall["X_train"], best_overall["X_test"],
             best_overall["y_train"], best_overall["y_test"],
-            best_overall["config"]
+            best_overall["config"], best_overall["model"]
         )
 
     print("\n Analyse complète terminée !")
