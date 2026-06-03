@@ -23,7 +23,7 @@ from sklearn.model_selection import train_test_split
 # ── Import des modules locaux ────────────────────────────────
 from load_data      import load_data
 from preprocessing  import PREPROCESSING_METHODS
-from Vectorization  import get_vectorizers
+from Vectorization  import get_vectorizers, get_word2vec_vector
 from Similarity     import top10_similar_pairs
 from Models         import train_and_evaluate, detailed_report
 
@@ -106,7 +106,54 @@ def main():
 
             except Exception as e:
                 print(f"    Erreur pour {config_name} : {e}")
+    # ── 3. Boucle Word2Vec (séparée) ─────────────────────────
+    print(f"\n\n{'#'*60}")
+    print(f"# BONUS — WORD2VEC")
+    print(f"{'#'*60}")
 
+    for prep_name, prep_func in PREPROCESSING_METHODS.items():
+
+        config_name = f"{prep_name} + word2vec"
+
+        try:
+            df_prep = df.copy()
+            df_prep["text_clean"] = df_prep["text"].apply(prep_func)
+            df_prep = df_prep[df_prep["text_clean"].str.strip() != ""]
+
+            X_text = df_prep["text_clean"]
+            y      = df_prep["label"]
+
+            # ← Word2Vec directement sans fit_transform
+            X = get_word2vec_vector(X_text)
+
+            X_train, X_test, y_train, y_test = train_test_split(
+                X, y,
+                test_size=0.2,
+                random_state=42,
+                stratify=y
+            )
+
+            results = train_and_evaluate(
+                X_train, X_test, y_train, y_test, config_name
+            )
+            all_results[config_name] = results
+
+            best_acc_config = max(r["acc"] for r in results.values()) if results else 0
+            if best_acc_config > best_overall["acc"]:
+                best_model_name = max(results, key=lambda k: results[k]["acc"])
+                best_overall.update({
+                    "acc":        results[best_model_name]["acc"],
+                    "config":     config_name,
+                    "model_name": best_model_name,
+                    "model":      results[best_model_name]["model"],
+                    "X_train":    X_train,
+                    "X_test":     X_test,
+                    "y_train":    y_train,
+                    "y_test":     y_test,
+                })
+
+        except Exception as e:
+            print(f"    Erreur pour {config_name} : {e}")
     # ── 4. Résumé final ──────────────────────────────────────
     print(f"\n\n{'='*60}")
     print(" RÉSUMÉ FINAL — TOUTES LES CONFIGURATIONS")
@@ -119,7 +166,7 @@ def main():
         nb  = res.get("Naive Bayes",         {}).get("acc", 0)
         svc = res.get("Linear SVC",          {}).get("acc", 0)
         rf  = res.get("Random Forest",       {}).get("acc", 0)
-        flag = " 🎯" if max(lr, nb, svc, rf) >= 0.832 else ""
+        flag = " Objectif principal atteint" if max(lr, nb, svc, rf) >= 0.832 else ""
         print(f"{config:<40} {lr:>7.4f} {nb:>7.4f} {svc:>7.4f} {rf:>7.4f}{flag}")
 
     print(f"\n Meilleure configuration : {best_overall['config']}")

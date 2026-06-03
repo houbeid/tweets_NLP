@@ -50,7 +50,7 @@ def train_and_evaluate(X_train, X_test, y_train, y_test, config_name):
             acc    = accuracy_score(y_test, y_pred)
             results[name] = {"acc": acc, "model": model}
 
-            flag = "🎯" if acc >= 0.832 else "  "
+            flag = "Objectif principal atteint" if acc >= 0.832 else "  "
             print(f"{flag} {name:<25} Accuracy: {acc:.4f}")
 
         except Exception as e:
@@ -76,8 +76,6 @@ def train_and_evaluate(X_train, X_test, y_train, y_test, config_name):
 def detailed_report(X_train, X_test, y_train, y_test, config_name, model):
     print(f"\n Rapport détaillé — {config_name}")
     print("-" * 60)
-
-    # Plus besoin de get_models() ni de fit() !
     y_pred = model.predict(X_test)
 
     print(classification_report(
