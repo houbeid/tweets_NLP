@@ -1,7 +1,3 @@
-# ============================================================
-# models.py — Entraînement et évaluation des modèles ML
-# ============================================================
-
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.svm import LinearSVC

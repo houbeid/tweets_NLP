@@ -1,7 +1,3 @@
-# ============================================================
-# similarity.py — Similarité cosinus, Top-10 paires similaires
-# ============================================================
-
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
 

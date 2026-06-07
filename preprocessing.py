@@ -1,7 +1,3 @@
-# ============================================================
-# preprocessing.py — Les 6 méthodes de preprocessing
-# ============================================================
-
 import re
 import nltk
 from nltk.corpus import stopwords

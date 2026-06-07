@@ -1,7 +1,3 @@
-# ============================================================
-# vectorization.py — Les 3 méthodes de vectorisation
-# ============================================================
-
 from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
 import numpy as np
 from gensim.models import Word2Vec

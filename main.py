@@ -1,26 +1,7 @@
-# ============================================================
-# main.py — Fichier principal, relie tous les modules
-# ============================================================
-#
-# Structure du projet :
-#   main.py           ← Lance tout (ce fichier)
-#   load_data.py      ← Chargement des données
-#   preprocessing.py  ← 6 méthodes de preprocessing
-#   vectorization.py  ← 3 vectoriseurs (binary, count, tfidf)
-#   similarity.py     ← Top-10 paires similaires (cosinus)
-#   models.py         ← 4 algorithmes ML + évaluation
-#   data/
-#     processedNegative.csv
-#     processedNeutral.csv
-#     processedPositive.csv
-# ============================================================
-
 import warnings
 warnings.filterwarnings('ignore')
 
 from sklearn.model_selection import train_test_split
-
-# ── Import des modules locaux ────────────────────────────────
 from load_data      import load_data
 from preprocessing  import PREPROCESSING_METHODS
 from Vectorization  import get_vectorizers, get_word2vec_vector
@@ -29,8 +10,6 @@ from Models         import train_and_evaluate, detailed_report
 
 
 def main():
-
-    # ── 1. Chargement des données ────────────────────────────
     df = load_data()
 
     all_results  = {}
@@ -44,8 +23,6 @@ def main():
         "y_train": None,
         "y_test":  None,
     }
-
-    # ── 2. Boucle 1 : méthodes de preprocessing ─────────────
     for prep_name, prep_func in PREPROCESSING_METHODS.items():
 
         print(f"\n\n{'#'*60}")
@@ -61,8 +38,6 @@ def main():
 
         X_text = df_prep["text_clean"]
         y      = df_prep["label"]
-
-        # ── 3. Boucle 2 : vectoriseurs ───────────────────────
         for vec_name, vectorizer in get_vectorizers().items():
 
             config_name = f"{prep_name} + {vec_name}"
@@ -106,7 +81,6 @@ def main():
 
             except Exception as e:
                 print(f"    Erreur pour {config_name} : {e}")
-    # ── 3. Boucle Word2Vec (séparée) ─────────────────────────
     print(f"\n\n{'#'*60}")
     print(f"# BONUS — WORD2VEC")
     print(f"{'#'*60}")
@@ -122,8 +96,6 @@ def main():
 
             X_text = df_prep["text_clean"]
             y      = df_prep["label"]
-
-            # ← Word2Vec directement sans fit_transform
             X = get_word2vec_vector(X_text)
 
             X_train, X_test, y_train, y_test = train_test_split(
@@ -154,7 +126,7 @@ def main():
 
         except Exception as e:
             print(f"    Erreur pour {config_name} : {e}")
-    # ── 4. Résumé final ──────────────────────────────────────
+    # Résumé final ──────────────────────────────────────
     print(f"\n\n{'='*60}")
     print(" RÉSUMÉ FINAL — TOUTES LES CONFIGURATIONS")
     print(f"{'='*60}")
@@ -172,7 +144,7 @@ def main():
     print(f"\n Meilleure configuration : {best_overall['config']}")
     print(f"   Accuracy : {best_overall['acc']:.4f}")
 
-    # ── 5. Rapport détaillé du meilleur modèle ───────────────
+    # Rapport détaillé du meilleur modèle ───────────────
     if best_overall["X_train"] is not None:
         detailed_report(
             best_overall["X_train"], best_overall["X_test"],
